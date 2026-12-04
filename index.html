@@ -279,11 +279,25 @@
             'Janthir Wilds': 'JanthirWilds',
         };
 
+        // Living World seasons 1 and 2 are free for all players (no entry needed).
+        // Seasons 3/4 are bundled with HoT/PoF, and The Icebrood Saga with End of Dragons,
+        // so ownership is inferred from the account's expansion access (any listed one suffices).
+        const BUNDLED_ACCESS = {
+            'Living World Season 3': ['HeartOfThorns', 'PathOfFire'],
+            'Living World Season 4': ['HeartOfThorns', 'PathOfFire'],
+            'The Icebrood Saga': ['EndOfDragons'],
+        };
+
+        // HoT and PoF are sold as a single unit, but the API may list only one of them.
+        const SOLD_TOGETHER = ['HeartOfThorns', 'PathOfFire'];
+
+        const BUNDLED_LABELS = {
+            'Living World Season 3': 'Heart of Thorns or Path of Fire',
+            'Living World Season 4': 'Heart of Thorns or Path of Fire',
+            'The Icebrood Saga': 'End of Dragons',
+        };
+
         const MANUAL_OWNERSHIP_STORIES = [
-            'Living World Season 2',
-            'Living World Season 3',
-            'Living World Season 4',
-            'The Icebrood Saga',
             'Visions of Eternity',
         ];
 
@@ -722,7 +736,7 @@
                                         {showOwnershipInfo && (
                                             <div className="absolute right-0 top-full mt-2 z-30 w-72 border border-stone-700 rounded-lg shadow-xl p-3" style={{ backgroundColor: '#1e1b17', opacity: 1 }}>
                                                 <p className="text-xs text-gray-400">
-                                                    The GW2 API does not report ownership of Living World Seasons, The Icebrood Saga, or Visions of Eternity. Use the <Settings size={10} className="inline align-text-bottom text-gw2-gold" /> gear icon in the <span className="text-gw2-gold-light font-medium">Story Completion Overview</span> to mark which of these you own.
+                                                    The GW2 API does not report ownership of Visions of Eternity. Use the <Settings size={10} className="inline align-text-bottom text-gw2-gold" /> gear icon in the <span className="text-gw2-gold-light font-medium">Story Completion Overview</span> to mark which of these you own.
                                                 </p>
                                             </div>
                                         )}
@@ -865,7 +879,7 @@
                             </button>
                             {showSettings && (
                                 <div className="absolute right-0 top-full mt-2 z-30 w-64 card-bg border border-stone-700 rounded-lg shadow-xl p-3">
-                                    <p className="text-xs text-gray-400 mb-2">The GW2 API can't detect ownership of these stories. Toggle on any you own.</p>
+                                    <p className="text-xs text-gray-400 mb-2">The GW2 API can't detect ownership of this story. Toggle it on if you own it.</p>
                                     <div className="space-y-1.5">
                                         {MANUAL_OWNERSHIP_STORIES.map(name => {
                                             const color = STORY_COLORS[name];
@@ -1607,10 +1621,13 @@
                             ? (myStory ? MY_STORY_QUESTS_PER_PATH : seasonTotalQuests)
                             : uniqueOrders.size;
 
-                        const requiredAccess = EXPANSION_MAP[season.name];
+                        const bundledAccess = BUNDLED_ACCESS[season.name];
+                        const requiredAccess = EXPANSION_MAP[season.name] || bundledAccess;
                         const owned = !requiredAccess
-                            || accountAccess.includes(requiredAccess)
-                            || (requiredAccess === 'HeartOfThorns' && accountAccess.includes('PathOfFire'));
+                            || (bundledAccess
+                                ? bundledAccess.some(a => accountAccess.includes(a))
+                                : accountAccess.includes(requiredAccess)
+                                    || (SOLD_TOGETHER.includes(requiredAccess) && SOLD_TOGETHER.some(a => accountAccess.includes(a))));
                         const pips = computeSeasonPips(season.id, season.stories, storyQuestCounts, useQuestLevel);
                         const groupBoundaries = computeGroupBoundaries(season.id, season.stories, storyQuestCounts, useQuestLevel);
 
@@ -1621,7 +1638,7 @@
                             charData: charProgressMap,
                             recommendation: owned ? bestCandidate : null,
                             owned,
-                            requiredExpansion: requiredAccess && !owned ? season.name : null,
+                            requiredExpansion: requiredAccess && !owned ? (BUNDLED_LABELS[season.name] || season.name) : null,
                             pips,
                             groupBoundaries
                         };
@@ -1932,7 +1949,7 @@
                             }
                         });
                     }
-                    return { ...season, owned, charData: filteredCharData, recommendation, requiredExpansion: !owned ? season.name : null };
+                    return { ...season, owned, charData: filteredCharData, recommendation, requiredExpansion: !owned ? (BUNDLED_LABELS[season.name] || season.name) : null };
                 }).filter(s => !hideUnowned || s.owned !== false);
             }, [data, hiddenChars, ownedStories, hideUnowned]);
 

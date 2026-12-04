@@ -14,7 +14,7 @@ A single-page web app that tracks your story journal progress across all charact
 - **At-a-glance story cards** — collapsed cards show completion status, character count, and the furthest-along character with a progress bar; responsive two-column layout on desktop
 - **Act / Chapter / Episode structure** — cards display internal structure (e.g., "4 Acts · 16 Quests") with optional progress bar dividers showing act/chapter boundaries
 - **Character management** — sort by progress, name, level, or profession; hide characters to focus on the ones that matter
-- **Expansion ownership detection** — stories you don't own are locked and excluded from stats, with manual overrides for content the API can't detect
+- **Expansion ownership detection** — stories you don't own are locked and excluded from stats, with Living World seasons inferred from expansion ownership (seasons 1–2 are free) and a manual override for Visions of Eternity
 - **Shareable progress links** — copy a URL encoding your account-wide completion; recipients see a read-only page with your name and per-season status
 - **Two ways to log in:** [gw2.me](https://gw2.me) OAuth2 (one-click, multi-account support) or a manual API key
 - **Persistent caching** — repeat visits load instantly with a staleness banner and relative timestamps
